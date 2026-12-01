@@ -1366,13 +1366,14 @@ const handleFileUpload = async (e) => {
       let finalCSVData = response.data.syntheticFile;
 
       // Create a Blob (file) from the CSV data
-      const blob = new Blob([finalCSVData], { type: "text/csv" });
+      const isJson = response.data.format === "json";
+      const blob = new Blob([finalCSVData], { type: isJson ? "application/json" : "text/csv" });
       const url = window.URL.createObjectURL(blob);
-  
+
       // Create a temporary link element and trigger download
       const a = document.createElement("a");
       a.href = url;
-      a.download = "synthetic_data.csv"; // File name
+      a.download = isJson ? "synthetic_data.json" : "synthetic_data.csv"; // File name
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

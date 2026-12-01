@@ -1,50 +1,45 @@
 import connectionToDatabase from "@/lib/mongoose";
 import SyntheticData from "@/models/SyntheticData";
+import { generateSyntheticData } from "@/lib/generator";
 import { NextResponse } from "next/server";
-import axios from "axios";
-export async function POST(request) {
+
+// Saving to MongoDB is optional: it only happens when MONGOURL is set,
+// and a failed save is logged without stopping the data generation.
+async function saveConfig(data) {
+  if (!process.env.MONGOURL) return "skipped (MONGOURL not set)";
   try {
-    // Connect to the database
-    const headers = new Headers();
-    headers.append("Access-Control-Allow-Origin", "*");
-    headers.append("Access-Control-Allow-Methods", "POST, OPTIONS");
-    headers.append("Access-Control-Allow-Headers", "Content-Type");
-
-    // Handle preflight (CORS) requests
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers, status: 204 });
-    }
     await connectionToDatabase();
-
-    // Parse request body
-    const data = await request.json();
-    if (!data) {
-      return NextResponse.json({ error: "Invalid data" }, { status: 400 });
-    }
-
-    // Save to the database
-    const syntheticData = new SyntheticData(data);
-    await syntheticData.save();
-
-    const ngrokResponse = await axios.post(
-      "https://dbd5-35-231-22-105.ngrok-free.app/generate",
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-      }
-    );
-    const csvData = ngrokResponse.data
-    console.log("Data sent to ngrok successfully✅✅");
-
-    return NextResponse.json({syntheticFile:csvData}, { status: 201 });
+    await new SyntheticData(data).save();
+    return "saved";
   } catch (err) {
-    console.error("Error saving data:", err);
-    return NextResponse.json(
-      { error: "Error creating synthetic data" },
-      { status: 500 }
-    );
+    console.error("Could not save config to MongoDB:", err.message);
+    return "failed";
   }
+}
+
+export async function POST(request) {
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (!data) {
+    return NextResponse.json({ error: "Invalid data" }, { status: 400 });
+  }
+
+  let result;
+  try {
+    result = generateSyntheticData(data);
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
+  }
+
+  const dbStatus = await saveConfig(data);
+  console.log(`Generated ${result.rows.length} rows (${result.format}); database: ${dbStatus}`);
+
+  return NextResponse.json(
+    { syntheticFile: result.file, format: result.format, rows: result.rows.length, database: dbStatus },
+    { status: 201 }
+  );
 }
