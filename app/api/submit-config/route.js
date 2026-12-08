@@ -39,7 +39,14 @@ export async function POST(request) {
   console.log(`Generated ${result.rows.length} rows (${result.format}); database: ${dbStatus}`);
 
   return NextResponse.json(
-    { syntheticFile: result.file, format: result.format, rows: result.rows.length, database: dbStatus },
+    {
+      syntheticFile: result.file,
+      format: result.format,
+      rows: result.rows.length,
+      columns: result.columns,
+      preview: result.rows.slice(0, 5),
+      database: dbStatus,
+    },
     { status: 201 }
   );
 }
