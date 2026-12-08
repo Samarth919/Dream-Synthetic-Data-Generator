@@ -6,7 +6,7 @@ A web app that generates synthetic tabular datasets for testing and teaching mac
 
 ## Features
 
-- **Distributions:** Gaussian (normal), uniform, exponential and linear
+- **Distributions:** Gaussian (normal), uniform, exponential and linear. Set one default for the whole dataset, or give any feature its own distribution
 - **Numeric or categorical features:** give a range or a mean and standard deviation, or a list of string categories
 - **Target column:** prediction (regression) or classification targets, with a linearity ratio that controls how strongly the target follows the features
 - **Start from your own data:** upload a CSV and its numeric columns are filled in as features, with their ranges, means and standard deviations

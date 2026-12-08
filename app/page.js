@@ -34,7 +34,7 @@ const DreamBackground = () => (
  );
 
   
-const FeatureInput = ({ feature, index, updateFeature, removeFeature }) => (
+const FeatureInput = ({ feature, index, updateFeature, removeFeature, showDistribution = false }) => (
   <div className="space-y-4 p-4 bg-gray-800/50 rounded-lg mb-4">
     <input
       type="text"
@@ -69,7 +69,24 @@ const FeatureInput = ({ feature, index, updateFeature, removeFeature }) => (
         className="w-full p-2 rounded bg-gray-700/50 text-white border border-gray-600 focus:outline-none focus:border-blue-500"
       />
     )}
+    {showDistribution && feature.datatype !== "string" && (
+      <div>
+        <label className="block text-sm text-gray-400 mb-1">Distribution for this feature</label>
+        <select
+          value={feature.distribution || ""}
+          onChange={(e) => updateFeature(index, "distribution", e.target.value)}
+          className="w-full p-2 rounded bg-gray-700/50 text-white border border-gray-600 focus:outline-none focus:border-blue-500"
+        >
+          <option value="">Same as dataset default</option>
+          <option value="gaussian">Gaussian (Normal)</option>
+          <option value="uniform">Uniform</option>
+          <option value="exponential">Exponential</option>
+          <option value="linear">Linear</option>
+        </select>
+      </div>
+    )}
     <button
+      type="button"
       onClick={() => removeFeature(index)}
       className="text-red-400 hover:text-red-300"
     >
@@ -235,7 +252,8 @@ const handleFileUpload = async (e) => {
       name: "",
       datatype: formData.typeOfData ? formData.typeOfData.toLowerCase() : "",
       range_or_mean: "",
-      std_dev: ""
+      std_dev: "",
+      distribution: ""
     };
 
     if (isTarget) {
@@ -505,7 +523,8 @@ const handleFileUpload = async (e) => {
             </motion.div>
 
             <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-              <label className="block text-gray-300">Type of Distribution</label>
+              <label className="block text-gray-300">Default Distribution</label>
+              <p className="text-xs text-gray-400 mb-1">Used by every feature, unless you pick a different one on a feature below.</p>
               <select
                 name="distributionType"
                 value={formData.distributionType}
@@ -545,6 +564,7 @@ const handleFileUpload = async (e) => {
                   index={index}
                   updateFeature={updateFeature}
                   removeFeature={removeFeature}
+                  showDistribution
                 />
               ))}
               <button
