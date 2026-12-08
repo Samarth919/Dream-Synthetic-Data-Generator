@@ -1,5 +1,7 @@
 # Dream Synthetic Data Generator
 
+**🌐 Live demo: [dream-synthetic-data-generator.vercel.app](https://dream-synthetic-data-generator.vercel.app)**
+
 A web app that generates synthetic tabular datasets for testing and teaching machine learning models. Describe the features you want, choose how each is distributed, and download the dataset as CSV or JSON.
 
 ![Dream Synthetic Data Generator](docs/screenshot.png)
@@ -16,7 +18,7 @@ A web app that generates synthetic tabular datasets for testing and teaching mac
 
 ## Tech stack
 
-Next.js 15 · React 19 · Tailwind CSS · MongoDB (optional)
+Next.js 16 · React 19 · Tailwind CSS · MongoDB (optional)
 
 ## Run it locally
 
