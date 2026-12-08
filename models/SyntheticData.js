@@ -34,6 +34,7 @@ const featureSchema = new mongoose.Schema({
   datatype: { type: String, required: true, enum: ["float", "integer", "string"] },
   range_or_mean: { type: String, default: "" },
   std_dev: { type: String, default: "" },
+  distribution: { type: String, default: "" }, // empty = use the dataset default
 });
 
 // Define Main Synthetic Data Schema
